@@ -23,6 +23,18 @@ router.post(
   signup
 );
 
+// Alias for clients expecting /register
+router.post(
+  '/register',
+  [
+    body('name').isString().isLength({ min: 20, max: 60 }),
+    body('email').isEmail(),
+    body('address').optional().isString().isLength({ max: 400 }),
+    passwordRule,
+  ],
+  signup
+);
+
 router.post('/login', [body('email').isEmail(), body('password').isString().notEmpty()], login);
 
 router.post(

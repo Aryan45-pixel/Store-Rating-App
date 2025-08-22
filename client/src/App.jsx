@@ -4,17 +4,25 @@ import './App.css';
 
 function PrivateRoute({ children }) {
 	const { token } = useAuth();
-	return token ? children : <Navigate to="/login" replace />;
+	return token ? children : <Navigate to="/auth" replace />;
 }
 
 function AdminRoute({ children }) {
 	const { user } = useAuth();
-	return user?.role === 'ADMIN' ? children : <Navigate to="/" replace />;
+	return user?.role === 'SYSTEM_ADMIN' ? children : <Navigate to="/" replace />;
 }
 
 function OwnerRoute({ children }) {
 	const { user } = useAuth();
-	return user?.role === 'OWNER' ? children : <Navigate to="/" replace />;
+	return user?.role === 'STORE_OWNER' ? children : <Navigate to="/" replace />;
+}
+
+function RoleRedirect() {
+	const { user } = useAuth();
+	if (!user) return <Navigate to="/auth" replace />;
+	if (user.role === 'SYSTEM_ADMIN') return <Navigate to="/admin" replace />;
+	if (user.role === 'STORE_OWNER') return <Navigate to="/owner" replace />;
+	return <Navigate to="/user" replace />;
 }
 
 function Layout({ children }) {
@@ -22,17 +30,18 @@ function Layout({ children }) {
 	return (
 		<div>
 			<nav style={{ display: 'flex', gap: 12 }}>
-				<Link to="/">Stores</Link>
-				{user?.role === 'ADMIN' && <Link to="/admin">Admin</Link>}
-				{user?.role === 'OWNER' && <Link to="/owner">Owner</Link>}
-				{user ? (
-					<button onClick={logout}>Logout</button>
-				) : (
-					<>
-						<Link to="/login">Login</Link>
-						<Link to="/register">Register</Link>
-					</>
-				)}
+				<div>
+					{user?.role === 'SYSTEM_ADMIN' && <Link to="/admin">Admin Dashboard</Link>}
+					{user?.role === 'STORE_OWNER' && <Link to="/owner">Owner Dashboard</Link>}
+					{user?.role === 'NORMAL_USER' && <Link to="/user">User Dashboard</Link>}
+				</div>
+				<div>
+					{user ? (
+						<button onClick={logout}>Logout</button>
+					) : (
+						<Link to="/auth">Login</Link>
+					)}
+				</div>
 			</nav>
 			<div style={{ padding: 16 }}>{children}</div>
 		</div>
@@ -44,6 +53,9 @@ import RegisterPage from './pages/RegisterPage';
 import StoresPage from './pages/StoresPage';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import OwnerDashboard from './pages/owner/OwnerDashboard';
+import ChangePassword from './pages/ChangePassword';
+import AuthLanding from './pages/AuthLanding';
+import UserDashboard from './pages/user/UserDashboard';
 
 export default function App() {
 	return (
@@ -51,9 +63,12 @@ export default function App() {
 			<BrowserRouter>
 				<Layout>
 					<Routes>
-						<Route path="/" element={<StoresPage />} />
+						<Route path="/" element={<RoleRedirect />} />
 						<Route path="/login" element={<LoginPage />} />
 						<Route path="/register" element={<RegisterPage />} />
+						<Route path="/auth" element={<AuthLanding />} />
+						<Route path="/change-password" element={<PrivateRoute><ChangePassword /></PrivateRoute>} />
+						<Route path="/user" element={<PrivateRoute><UserDashboard /></PrivateRoute>} />
 						<Route
 							path="/admin"
 							element={

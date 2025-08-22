@@ -12,10 +12,11 @@ export async function createStore(req, res, next) {
 
 export async function listStores(req, res, next) {
 	try {
-		const { name, address, sort = 'createdAt', order = 'desc' } = req.query;
+		const { name, address, ownerId, sort = 'createdAt', order = 'desc' } = req.query;
 		const query = {};
 		if (name) query.name = new RegExp(name, 'i');
 		if (address) query.address = new RegExp(address, 'i');
+		if (ownerId) query.owner = ownerId;
 		const stores = await Store.find(query).sort({ [sort]: order === 'asc' ? 1 : -1 });
 		res.json(stores);
 	} catch (e) {

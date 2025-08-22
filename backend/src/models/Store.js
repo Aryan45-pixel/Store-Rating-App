@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 
 const storeSchema = new mongoose.Schema(
   {
-    name: { type: String, required: true, minlength: 1, maxlength: 120, trim: true },
+  name: { type: String, required: true, minlength: 20, maxlength: 120, trim: true },
     email: {
       type: String,
       required: true,

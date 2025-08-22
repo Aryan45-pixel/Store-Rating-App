@@ -1,8 +1,12 @@
+import bcrypt from 'bcryptjs';
 import User, { USER_ROLES } from '../models/User.js';
 
 export async function createUser(req, res, next) {
 	try {
-		const user = await User.create(req.body);
+		const { name, email, address, password, role } = req.body;
+		if (await User.findOne({ email })) return res.status(409).json({ message: 'Email already used' });
+		const passwordHash = await bcrypt.hash(password, 10);
+		const user = await User.create({ name, email, address, passwordHash, role });
 		res.status(201).json(user);
 	} catch (e) {
 		next(e);

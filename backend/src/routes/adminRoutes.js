@@ -19,7 +19,7 @@ router.get('/stats', getDashboardStats);
 router.post(
   '/users',
   [
-    body('name').isString().isLength({ min: 20, max: 60 }),
+    body('name').isString().isLength({ min: 5, max: 20 }),
     body('email').isEmail(),
     body('address').optional().isString().isLength({ max: 400 }),
     body('password')

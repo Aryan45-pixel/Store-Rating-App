@@ -10,7 +10,28 @@ const app = express();
 
 app.use(morgan('dev'));
 app.use(express.json());
-app.use(cors({ origin: process.env.CORS_ORIGIN || 'http://localhost:5173', credentials: true }));
+
+// Robust CORS: allow a single matching origin from a comma-separated list
+const configuredOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5173,http://localhost:5174')
+	.split(',')
+	.map((s) => s.trim())
+	.filter(Boolean);
+
+app.use(
+	cors({
+		origin: (origin, callback) => {
+			if (!origin) return callback(null, true);
+			if (configuredOrigins.includes(origin)) return callback(null, true);
+			if (/^http:\/\/localhost:\d+$/.test(origin)) return callback(null, true);
+			return callback(new Error('Not allowed by CORS'));
+		},
+		credentials: true,
+		methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+		allowedHeaders: ['Content-Type', 'Authorization'],
+	})
+);
+
+// Handle preflight requests (Express 5: cors() on app.use covers OPTIONS)
 
 app.get('/health', (_req, res) => res.json({ ok: true }));
 

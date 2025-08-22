@@ -32,6 +32,8 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/stores', storeRoutes);
 app.use('/api/ratings', ratingRoutes);
 
+
+
 app.use((err, req, res, next) => {
   // eslint-disable-next-line no-console
   console.error(err);

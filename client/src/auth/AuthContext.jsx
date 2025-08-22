@@ -21,6 +21,7 @@ export function AuthProvider({ children }) {
 			localStorage.setItem('user', JSON.stringify(data.user));
 			setToken(data.token);
 			setUser(data.user);
+			return data.user;
 		},
 		register: async (payload) => {
 			const { data } = await api.post('/auth/register', payload);
@@ -28,6 +29,7 @@ export function AuthProvider({ children }) {
 			localStorage.setItem('user', JSON.stringify(data.user));
 			setToken(data.token);
 			setUser(data.user);
+			return data.user;
 		},
 		logout: () => {
 			localStorage.removeItem('token');

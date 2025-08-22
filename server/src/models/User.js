@@ -9,7 +9,7 @@ export const USER_ROLES = {
 
 const userSchema = new mongoose.Schema(
 	{
-		name: { type: String, required: true, minlength: 20, maxlength: 60 },
+		name: { type: String, required: true, minlength: 3, maxlength: 60 },
 		email: { type: String, required: true, unique: true, lowercase: true, index: true },
 		passwordHash: { type: String, required: true },
 		address: { type: String, maxlength: 400 },

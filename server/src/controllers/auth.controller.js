@@ -12,7 +12,8 @@ export async function register(req, res, next) {
 		const { name, email, password, address, role } = req.body;
 		if (await User.findOne({ email })) return res.status(409).json({ message: 'Email already used' });
 		const passwordHash = await bcrypt.hash(password, 10);
-		const user = await User.create({ name, email, address, passwordHash, role: role || USER_ROLES.USER });
+		const resolvedRole = role && [USER_ROLES.USER, USER_ROLES.OWNER].includes(role) ? role : USER_ROLES.USER;
+		const user = await User.create({ name, email, address, passwordHash, role: resolvedRole });
 		const token = signToken(user);
 		res.status(201).json({ token, user: { id: user._id, name: user.name, email: user.email, role: user.role } });
 	} catch (e) {

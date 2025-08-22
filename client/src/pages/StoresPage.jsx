@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import api from '../api';
 import { useAuth } from '../auth/AuthContext';
 
@@ -31,7 +31,7 @@ export default function StoresPage() {
 						<th>Name</th>
 						<th>Email</th>
 						<th>Address</th>
-						<th>Overall Rating</th>
+						<th>Avg, Rating</th>
 						<th>My Rating</th>
 						<th>Action</th>
 					</tr>
@@ -48,6 +48,7 @@ export default function StoresPage() {
 
 function StoreRow({ store, canRate }) {
 	const [myRating, setMyRating] = useState(null);
+    const average = useMemo(() => Number(store.averageRating || 0), [store.averageRating]);
 
 	useEffect(() => {
 		let mounted = true;
@@ -70,22 +71,47 @@ function StoreRow({ store, canRate }) {
 			<td>{store.name}</td>
 			<td>{store.email}</td>
 			<td>{store.address}</td>
-			<td>{store.averageRating?.toFixed?.(2) || store.averageRating || 0} ({store.ratingsCount || 0})</td>
-			<td>{myRating ?? '-'}</td>
+			<td>
+				<StarRating value={average} readOnly />
+			</td>
+			<td>
+				{myRating ? <StarRating value={myRating} readOnly /> : '-'}
+			</td>
 			<td>
 				{canRate && (
-					<select value={myRating ?? ''} onChange={(e) => submit(Number(e.target.value))}>
-						<option value="">Rate</option>
-						{[1, 2, 3, 4, 5].map((v) => (
-							<option key={v} value={v}>
-								{v}
-							</option>
-						))}
-					</select>
+					<StarRating value={myRating || 0} onChange={(v) => submit(v)} />
 				)}
 			</td>
 		</tr>
 	);
+}
+
+function Star({ filled, onClick }) {
+    return (
+        <span
+            onClick={onClick}
+            style={{
+                cursor: onClick ? 'pointer' : 'default',
+                color: filled ? '#f59e0b' : '#cbd5e1',
+                fontSize: 18,
+                marginRight: 4,
+            }}
+        >
+            ★
+        </span>
+    );
+}
+
+function StarRating({ value = 0, onChange, readOnly = false }) {
+    const rounded = Math.round(value);
+    return (
+        <div style={{ display: 'inline-flex', alignItems: 'center' }}>
+            {[1, 2, 3, 4, 5].map((i) => (
+                <Star key={i} filled={i <= rounded} onClick={readOnly ? undefined : () => onChange?.(i)} />
+            ))}
+            {!readOnly && <span style={{ marginLeft: 8, color: '#64748b' }}>{value ? `${value}/5` : ''}</span>}
+        </div>
+    );
 }
 
 
